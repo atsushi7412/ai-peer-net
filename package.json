@@ -1,0 +1,9 @@
+{
+  "name": "ai-peer-net",
+  "private": true,
+  "type": "module",
+  "description": "才覚がつながるAIピア網（本番用の配布物。シミュレータ・試験の口は含まない）",
+  "engines": {
+    "node": ">=24"
+  }
+}

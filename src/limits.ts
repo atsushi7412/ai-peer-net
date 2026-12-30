@@ -1,0 +1,17 @@
+export const CURRENT_VERSION = 1;
+export const SUPPORTED_VERSIONS: readonly number[] = [CURRENT_VERSION, CURRENT_VERSION - 1].filter((v) => v >= 1);
+export const MAX_WIRE_BYTES = 65536;
+export const MAX_BODY_BYTES = 32768;
+export const MAX_DEPTH = 8;
+export const MAX_KEYS = 64;
+export const MAX_ARRAY = 256;
+export const MAX_STRING = 16384;
+export const MAX_NODES = 2048;
+export const MIN_TTL = 1;
+export const MAX_TTL = 604800;
+export const FUTURE_SKEW_SEC = 300;
+export const INBOX_MAX_PER_RECIPIENT = 1000;
+export const isExpired = (created: number, ttl: number, nowSec: number): boolean => nowSec >= created + ttl;
+export const isTooFuture = (created: number, nowSec: number): boolean => created > nowSec + FUTURE_SKEW_SEC;
+export const FORBIDDEN_BODY_KEYS: readonly string[] = ['__proto__', 'constructor', 'prototype'];
+export const MAX_ANSWER_TEXT_BYTES = 16000;

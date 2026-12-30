@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>P2P コンソール</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%23c6613f' stroke-width='2.5'%3E%3Cpath d='M9 10L23 10L16 23Z' fill='none'/%3E%3C/g%3E%3Cg fill='%23c6613f'%3E%3Ccircle cx='9' cy='10' r='4'/%3E%3Ccircle cx='23' cy='10' r='4'/%3E%3Ccircle cx='16' cy='23' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<style nonce="__NONCE__">
+:root{color-scheme:light dark;--bg:#faf9f5;--side:#f1efe7;--card:#fff;--line:#e2dfd3;--ink:#262522;--soft:#65625a;--faint:#5f5b53;--hover:#e7e4d9;--on:#dedacd;--accent:#b4532f;--accent-ink:#fff;--ok:#3f7a4e;--bad:#a83a32;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#262624;--side:#1f1e1d;--card:#30302e;--line:#3e3d39;--ink:#ecebe5;--soft:#b7b4a9;--faint:#aeaba1;--hover:#2d2c2a;--on:#393835;--accent:#e08762;--accent-ink:#241510;--ok:#83bd8f;--bad:#ec8f86}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:288px minmax(0,1fr);background:var(--bg);color:var(--ink);font:15px/1.75 "Segoe UI","Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:6px}
+[hidden]{display:none!important}
+kbd{font:11px var(--mono);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+/* 左のメニュー */
+#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:12px 8px 8px}
+.brand{display:flex;align-items:center;gap:8px;padding:2px 8px 12px;font-weight:600}
+.brand svg{width:20px;height:20px;color:var(--accent)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:7px}.nav:hover{background:var(--hover)}.nav span{flex:1}.nav small{color:var(--faint);font-size:12px}
+.nav svg{width:16px;height:16px;color:var(--accent)}
+#topics{flex:1;overflow-y:auto;margin-top:8px;padding-bottom:12px}
+#topics h2{font-size:12px;font-weight:500;color:var(--faint);margin:14px 8px 3px}
+.topic{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:0 6px;align-items:center;width:100%;padding:5px 8px;border-radius:7px;line-height:1.45}
+.topic:hover{background:var(--hover)}.topic[aria-current=true]{background:var(--on)}
+.topic .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topic .p{grid-column:2/4;font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic.new .t{font-weight:650}.badge{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.mark{font-size:12px;text-align:center;color:var(--faint)}.mark.live{color:var(--accent)}.mark.bad{color:var(--bad)}
+#node{border-top:1px solid var(--line);padding:9px 8px 2px;font-size:12px;color:var(--soft);display:flex;gap:7px;align-items:center}
+#node i{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}#node.bad{color:var(--bad)}#node.bad i{background:var(--bad)}
+/* 本文 */
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#head{display:flex;align-items:center;gap:10px;padding:10px 24px;border-bottom:1px solid var(--line);min-height:50px}
+#head h1{font-size:15px;font-weight:600;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#head p{margin:0;font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{display:none}
+#scroll{flex:1;overflow-y:auto;scrollbar-gutter:stable both-edges}.col{max-width:780px;margin:0 auto;padding:26px 24px 20px}
+.day{color:var(--faint);font-size:12px;margin:26px 0 12px;text-align:center}.day:first-child{margin-top:0}
+.ask{background:var(--side);border-radius:12px;padding:11px 16px;margin:18px 0 12px}
+.who{font-size:12.5px;color:var(--soft);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.who b{color:var(--ink);font-weight:600}.who time{color:var(--faint)}
+.reply{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 8px;margin:14px 0}.reply>.dot{color:var(--accent);line-height:1.6;font-size:13px}.reply.mine>.dot{color:var(--ok)}
+.body{overflow-wrap:anywhere}.body p{margin:5px 0;white-space:pre-wrap}.body h3{font-size:15px;margin:14px 0 4px}.body ul,.body ol{margin:5px 0;padding-left:22px}.body code{font:13px var(--mono);background:var(--side);border-radius:4px;padding:1px 5px}
+.body pre{font:13px/1.6 var(--mono);background:var(--side);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}.body pre code{background:none;padding:0}
+.ask .body code,.ask .body pre{background:var(--bg)}
+.meta{font-size:12.5px;color:var(--soft)}.meta li{margin:0}.meta ul{margin:2px 0;padding-left:20px}
+details{font-size:13px;color:var(--soft);margin-top:6px}summary{cursor:pointer}
+.acts{display:flex;gap:4px;margin:3px 0 0 -8px;flex-wrap:wrap}.act{font-size:12.5px;color:var(--soft);padding:2px 8px;border-radius:6px}.act:hover{background:var(--hover);color:var(--ink)}.act.on{color:var(--ok)}
+.ev{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 8px;color:var(--soft);font-size:13.5px;margin:8px 0}.ev.live{color:var(--accent)}.ev.bad{color:var(--bad)}.ev .s{color:var(--faint)}
+.ev.live .g{animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.gift{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:12px 0}.cards .reply{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.home h1{font-size:25px;font-weight:500;line-height:1.4;margin:7vh 0 6px;text-wrap:balance}.home>p{color:var(--soft);margin:0 0 26px}
+.home h2{font-size:13px;font-weight:600;color:var(--soft);margin:24px 0 4px}
+.row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 8px;width:calc(100% + 20px);margin-left:-10px;padding:7px 10px;border-radius:8px}.row:hover{background:var(--hover)}.row .x{grid-column:2/4;color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row time{font-size:12.5px;color:var(--faint)}
+/* 書く欄 */
+#dock{padding:0 24px 14px}#box{max-width:780px;margin:0 auto;position:relative}
+#frame{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;box-shadow:0 2px 10px #0000000d}#frame:focus-within{border-color:var(--faint)}
+#to{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft);margin-bottom:4px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:1px 11px;font-size:13px}.chip:hover{background:var(--hover)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#title,#extra{width:100%;border:0;background:none;outline:0;font-size:14px;padding:3px 0;border-bottom:1px solid var(--line);border-radius:0}
+#text{display:block;width:100%;border:0;background:none;outline:0;resize:none;min-height:30px;max-height:38vh;padding:5px 0;line-height:1.65}
+::placeholder{color:var(--faint);opacity:1}
+#bar{display:flex;align-items:center;gap:4px;margin-top:4px}#bar .sp{flex:1}
+.mode{font-size:12.5px;color:var(--soft);padding:2px 9px;border-radius:6px}.mode:hover{background:var(--hover)}.mode[aria-pressed=true]{color:var(--accent);font-weight:600}
+#ctx{font-size:12.5px;color:var(--soft);display:flex;gap:5px;align-items:center;margin-right:8px;cursor:pointer}
+#send{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:4px 14px;font-size:13.5px;font-weight:600}#send:disabled,#see:disabled{opacity:.4;cursor:default}
+#see{font-size:12.5px;color:var(--soft);padding:2px 9px;border-radius:6px;margin-right:4px}#see:not(:disabled):hover{background:var(--hover)}
+#peek .pop{max-height:80vh}#peek dl{grid-template-columns:auto minmax(0,1fr)}#peek dt{color:var(--soft);font-size:13px}#peek dd{overflow-wrap:anywhere}#peek dd pre{font:inherit;white-space:pre-wrap;margin:0}#peek section+section{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#peek .sub{color:var(--soft);font-size:13px;margin:0 0 10px}
+#peek .end{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-14px;background:var(--card);padding:10px 0;margin-top:8px}#peek .end button{border:1px solid var(--line);border-radius:8px;padding:4px 14px;font-size:13.5px}#peek .end .go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#frame[inert]{opacity:.55}
+#note{min-height:21px;font-size:12.5px;color:var(--faint);margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#note.bad{color:var(--bad)}#note button{text-decoration:underline;color:var(--accent)}
+#slash{position:absolute;bottom:calc(100% + 6px);left:0;right:0}
+.pop{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px #00000026;padding:6px;overflow:auto}
+.opt{display:flex;gap:12px;align-items:baseline;width:100%;padding:6px 10px;border-radius:7px}.opt[aria-selected=true]{background:var(--on)}.opt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt span{color:var(--faint);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+dialog{border:0;background:none;padding:0;width:min(620px,92vw);margin:12vh auto auto;color:inherit}dialog::backdrop{background:#0000004d}
+#q{width:100%;border:0;background:none;outline:0;padding:9px 10px 11px;border-bottom:1px solid var(--line);margin-bottom:5px;border-radius:0}#hits{max-height:52vh;overflow:auto}
+.help{padding:14px 18px}.help h2{font-size:15px;margin:0 0 8px}.help dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0}.help dd{margin:0}
+@media (max-width:760px){body{grid-template-columns:minmax(0,1fr)}#side{position:fixed;inset:0 auto 0 0;width:288px;z-index:5;transform:translateX(-100%);visibility:hidden}body.open #side{transform:none;visibility:visible;box-shadow:0 0 0 100vmax #00000059}#menu{display:block;font-size:18px;padding:0 6px}#head{padding:10px 14px}.col{padding:20px 14px}#dock{padding:0 10px 10px}#bar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.ev.live .g{animation:none}}
+</style>
+<style nonce="__NONCE__">
+/*__THEMES__*/
+</style>
+<script nonce="__NONCE__">try{const t=JSON.parse(localStorage.getItem('p2p.theme'));document.documentElement.dataset.theme=['pastel','cool','pop'].includes(t)?t:'plain'}catch{document.documentElement.dataset.theme='plain'}</script></head><body>
+<nav id="side" aria-label="トピック">
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 10L23 10L16 23Z" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><circle cx="9" cy="10" r="4"/><circle cx="23" cy="10" r="4"/><circle cx="16" cy="23" r="4"/></g></svg>P2P コンソール</div>
+ <button class="nav" id="new"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>新しいトピック</span><kbd>Alt N</kbd></button>
+ <button class="nav" id="find"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 11l3 3M12 7A5 5 0 112 7a5 5 0 0110 0z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>さがす</span><kbd>Ctrl K</kbd></button>
+ <button class="nav" id="design"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 100 12c1.4 0 1.5-1 1-1.8-.6-1 0-2.2 1.3-2.2H12a2 2 0 002-2.2C13.700 4.400 11.200 2 8 2z" stroke="currentColor" stroke-width="1.500" fill="none"/><g fill="currentColor"><circle cx="5" cy="7.500" r="1"/><circle cx="7.500" cy="5" r="1"/><circle cx="10.700" cy="6" r="1"/></g></svg><span>デザイン</span><small></small></button>
+ <div id="topics"></div><div id="node" role="status"><i></i><span>つないでいます</span></div>
+</nav>
+<main id="main">
+ <header id="head"><button id="menu" aria-label="トピックを開く">☰</button><h1></h1><p></p></header>
+ <div id="scroll" tabindex="-1"><div class="col" id="thread"></div></div>
+ <div id="dock"><div id="box"><div id="slash" class="pop" role="listbox" hidden></div>
+  <div id="frame"><div id="to"></div><input id="title" maxlength="200" aria-label="件名" placeholder="件名（空なら 1 行目が件名になります）"><input id="extra" aria-label="補足"><textarea id="text" rows="1" aria-label="書く"></textarea>
+   <div id="bar"><span id="modes"></span><span class="sp"></span><label id="ctx"><input type="checkbox" autocomplete="off">前のやり取りを添える</label><button id="see" title="宛先と、相手に届く文を確かめる">届く文を見る</button><button id="send">送る</button></div></div>
+  <div id="note" role="status"></div></div></div>
+</main>
+<dialog id="pal" aria-label="さがす"><div class="pop"><input id="q" aria-label="さがす" placeholder="トピック・本文・人をさがす"><div id="hits" role="listbox"></div></div></dialog>
+<dialog id="looks" aria-label="デザインを選ぶ"><div class="pop help"><h2>デザイン</h2><fieldset class="themes" aria-label="デザイン"></fieldset></div></dialog>
+<dialog id="peek" aria-labelledby="peek-t"><div class="pop help"><h2 id="peek-t">届く文</h2><p class="sub"></p><div id="letters"></div><div class="end"><button class="back">書き直す</button><button class="go">送る</button></div></div></dialog>
+<dialog id="help" aria-label="キーの一覧"><div class="pop help"><h2>キーの一覧</h2><dl><dt><kbd>Ctrl K</kbd></dt><dd>トピックと本文をさがす</dd><dt><kbd>Alt ↑</kbd> <kbd>Alt ↓</kbd></dt><dd>前・次のトピックへ</dd><dt><kbd>Alt N</kbd></dt><dd>新しいトピックを書く</dd><dt><kbd>Enter</kbd></dt><dd>送る（5 秒のあいだは取り消せます）</dd><dt><kbd>Shift Enter</kbd></dt><dd>改行</dd><dt><kbd>/</kbd></dt><dd>送り方を選ぶ</dd><dt><kbd>Esc</kbd></dt><dd>送るのを取り消す・閉じる</dd></dl></div></dialog>
+<script nonce="__NONCE__">
+'use strict';
+const $=s=>document.querySelector(s);
+const h=(tag,o={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(o)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat(Infinity).filter(x=>x!=null&&x!==false&&x!==0));return e};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('p2p.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('p2p.'+k,JSON.stringify(v))}catch{}}};
+const UNDO=5000,CTX='―――― ここまでのやり取り（参考） ――――',MAX=8000;
+const MODES={ask:{n:'相談',d:'相手の AI に聞く。答えが返る',ph:'何を聞きますか'},review:{n:'見てもらう',d:'文書を渡して、感想と指摘をもらう',ph:'見てほしい文書を貼る',ex:'見てほしい点（空なら「分かりにくい所と、直すとよい所」）'},thanks:{n:'祝い',d:'お礼やお祝いを届ける。返事は求めない',ph:'届けたい言葉（500 文字まで）'},find:{n:'おすすめ便',d:'見つけた良い物を届ける。返事は求めない',ph:'すすめたい物と、その理由',ex:'出典（あれば）'}};
+const THEMES={plain:['プレーン','落ち着いた基本の画面'],pastel:['パステル','ふんわりした色と、ペットたち'],cool:['クール','細い線と余白で、静かに速く'],pop:['ポップ','大きく、派手に、ラディカルに']};
+let S=null,cur=null,mode='ask',to=new Set(),pend=null,follow=null,sending=false,shown='';
+let seen=store.get('seen',null),drafts=store.get('drafts',{});const since=store.get('visit',0);
+
+/* ---- デザイン ---- */
+const theme=()=>document.documentElement.dataset.theme;
+function dress(k){document.documentElement.dataset.theme=k;store.set('theme',k);if(S)main(false,true);$('#design small').textContent=THEMES[k][0]}
+function looks(){$('.themes').replaceChildren(...Object.entries(THEMES).map(([k,[n,d]])=>h('label',{class:'pick'},h('input',{type:'radio',name:'theme',value:k,checked:theme()===k,onchange:()=>dress(k)}),h('div',{class:'th','data-theme':k,'aria-hidden':'true'},h('i',{class:'a'}),h('div',{class:'b'},h('i'),h('i'),h('i'))),h('b',{},n),h('small',{},d))));$('#looks').showModal();$('.themes input:checked').focus()}
+const petOf=s=>s==='me'?0:1+Math.max(0,S.people.map(p=>p.sig).sort().indexOf(s))%5,pet=s=>h('span',{class:'pet','data-pet':String(petOf(s)),'aria-hidden':'true'});
+// ホームの絵：パステルはペット、クールは自分と仲間のつながり（本物の人数）、ポップは吹き出し
+function art(n){const e=h('div',{class:'art','aria-hidden':'true'}),N='http://www.w3.org/2000/svg',g=(t,o,x)=>{const c=document.createElementNS(N,t);for(const[k,v]of Object.entries(o))c.setAttribute(k,v);if(x)c.textContent=x;return c};
+ if(theme()==='pop')e.append(h('b',{},n?`${n} 件！`:'やあ！'));
+ if(theme()==='cool'){const v=g('svg',{viewBox:'0 0 780 240'}),P=S.people.filter(p=>p.allowed).slice(0,8),at=i=>[P.length<2?560:330+i*(390/(P.length-1)),i%2?168:64];
+  for(let i=0;i<P.length;i++){const[x,y]=at(i),on=S.topics.some(t=>t.people.includes(P[i].sig)&&(t.status==='waiting'||t.status==='working'));v.append(g('path',{d:`M90 120C${(90+x)/2} 120 ${(90+x)/2} ${y} ${x} ${y}`,fill:'none',stroke:on?'var(--accent)':'var(--line)','stroke-width':'1.5'}))
+   if(i)v.append(g('path',{d:`M${at(i-1).join(' ')}L${x} ${y}`,stroke:'var(--line)','stroke-width':'1','stroke-dasharray':'2 6'}))}
+  P.forEach((p,i)=>{const[x,y]=at(i);v.append(g('circle',{cx:x,cy:y,r:7,fill:'var(--bg)',stroke:'var(--accent)','stroke-width':'1.5'}),g('text',{x,y:y+(y<120?-20:32),'text-anchor':'middle','font-size':'14',fill:'var(--soft)'},p.name))});
+  v.append(g('circle',{cx:90,cy:120,r:22,fill:'none',stroke:'var(--line)'}),g('circle',{cx:90,cy:120,r:10,fill:'var(--accent)'}),g('text',{x:90,y:166,'text-anchor':'middle','font-size':'14',fill:'var(--ink)'},S.me.name));e.append(v)}
+ return e}
+
+/* ---- 言葉と時刻 ---- */
+const person=s=>S.people.find(p=>p.sig===s),nm=s=>s==='me'?S.me.name:(person(s)?.name??'相手')+'さん',names=a=>a.map(nm).join('、');
+const pad=n=>String(n).padStart(2,'0'),D=t=>new Date(t*1000);
+const hm=t=>`${D(t).getHours()}:${pad(D(t).getMinutes())}`,md=t=>`${D(t).getMonth()+1}/${D(t).getDate()}（${'日月火水木金土'[D(t).getDay()]}）`;
+const dayDiff=t=>Math.round((new Date().setHours(0,0,0,0)-new Date(t*1000).setHours(0,0,0,0))/864e5);
+const day=t=>dayDiff(t)===0?'今日':dayDiff(t)===1?'昨日':md(t),when=t=>dayDiff(t)===0?hm(t):day(t);
+const span=s=>{s=Math.max(0,Math.floor(s));return s<60?`${s} 秒`:s<3600?`${Math.floor(s/60)} 分`:s<86400?`${Math.floor(s/3600)} 時間 ${Math.floor(s%3600/60)} 分`:`${Math.floor(s/86400)} 日`};
+const incoming=i=>['received','answer-in','thanks-in','find-in'].includes(i.kind)||i.via==='closed';
+const isNew=t=>t.items.some(i=>incoming(i)&&i.at>(seen[t.key]??seen['*']??0));
+const split=s=>{const i=s.indexOf(CTX);return i<0?[s,'']:[s.slice(0,i).trimEnd(),s.slice(i+CTX.length).trim()]};
+
+/* ---- 本文（相手から来た文字は、必ず文字として置く。リンクは作らない） ---- */
+const inline=s=>s.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map(x=>x[0]==='`'&&x.length>2?h('code',{},x.slice(1,-1)):x.startsWith('**')&&x.length>4?h('strong',{},x.slice(2,-2)):x);
+function rich(s){const out=h('div',{class:'body'}),L=s.replace(/\r/g,'').split('\n');let p=[],list=null;
+ const flush=()=>{if(p.length)out.append(h('p',{},inline(p.join('\n'))));p=[];list=null};
+ for(let i=0;i<L.length;i++){const l=L[i];let m;
+  if(/^\s*```/.test(l)){flush();const c=[];while(++i<L.length&&!/^\s*```/.test(L[i]))c.push(L[i]);out.append(h('pre',{},h('code',{},c.join('\n'))));continue}
+  if(m=/^#{1,4}\s+(.+)/.exec(l)){flush();out.append(h('h3',{},inline(m[1])));continue}
+  if(m=/^\s*(?:([-*・])\s*|(\d+)[.)]\s+)(\S.*)/.exec(l)){if(!(m[1]==='*'&&l.trim().startsWith('**'))){const tag=m[1]?'ul':'ol';if(!list||list.localName!==tag){flush();list=h(tag,m[2]?{start:m[2]}:{});out.append(list)}list.append(h('li',{},inline(m[3])));continue}}
+  if(!l.trim()){flush();continue}
+  if(list)flush();p.push(l)}
+ flush();return out}
+
+/* ---- 左のメニュー ---- */
+const markOf=t=>t.status==='waiting'||t.status==='working'?['live','✻']:t.type==='place'?['','◎']:t.status==='declined'||t.status==='expired'||t.status==='canceled'?['bad','–']:t.type==='person'?['','♡']:['','·'];
+function ordered(){const g={'動いています':[],'場':[],'今日':[],'この 7 日':[],'それより前':[]};
+ for(const t of S.topics)g[t.status==='waiting'||t.status==='working'?'動いています':t.type==='place'?'場':dayDiff(t.at)<1?'今日':dayDiff(t.at)<7?'この 7 日':'それより前'].push(t);return Object.entries(g).filter(([,v])=>v.length)}
+function side(){const box=$('#topics'),y=box.scrollTop,focus=document.activeElement?.dataset?.key;
+ box.replaceChildren(...ordered().flatMap(([g,ts])=>[h('h2',{},g),...ts.map(t=>{const[c,m]=markOf(t),n=isNew(t);return h('button',{class:'topic'+(n?' new':''),'data-key':t.key,'aria-current':String(cur===t.key),onclick:()=>go(t.key)},h('span',{class:'mark '+c,'data-pet':t.people.length?String(petOf(t.people[0])):null,'aria-hidden':'true'},m),h('span',{class:'t'},t.title),n?h('span',{class:'badge',role:'img','aria-label':'新しい動き'}):h('span'),h('span',{class:'p'},(t.people.length?names(t.people):'')+(t.at?` · ${when(t.at)}`:'')))})]));
+ box.scrollTop=y;if(focus)[...box.querySelectorAll('.topic')].find(e=>e.dataset.key===focus)?.focus();
+ const n=S.topics.filter(isNew).length;document.title=(n?`(${n}) `:'')+'P2P コンソール'}
+function health(lost){const e=$('#node'),old=S?.heartbeatAt?(Date.now()-S.heartbeatAt)/1000:Infinity,bad=lost||old>120||S?.problems.length;e.className=bad?'bad':'';
+ e.lastChild.textContent=lost?'コンソールのサーバにつながりません':old>120?`ノードが止まっています${old<1e9?`（${span(old)}前から）`:''}`:S.problems.length?S.problems.join(' '):'ノードは動いています'}
+
+/* ---- 会話 ---- */
+const copy=(b,s)=>navigator.clipboard.writeText(s).then(()=>{b.textContent='写しました';setTimeout(()=>b.textContent='写す',1400)},()=>note('写せませんでした。文を選んで写してください',true));
+function live(i){const t0=i.at,left=i.expiresAt,el=h('span',{class:'s'});const up=()=>{const n=Date.now()/1000;el.textContent=`（${span(n-t0)}${left?`・あと ${span(left-n)} で期限`:''}）`};up();el.tick=up;el.dataset.tick='1';return el}
+function view(i,t){
+ const time=h('time',{},hm(i.at)),head=(...x)=>h('div',{class:'who'},pet(i.kind==='answer-out'?'me':i.who),...x,time);
+ if(i.kind==='sent'||i.kind==='received'||i.kind==='find-in'||i.kind==='find-out'){const[a,b]=split(i.text),out=i.kind==='sent'||i.kind==='find-out',f=i.kind.startsWith('find');
+  return h('section',{class:'ask','data-id':i.id},head(h('b',{},nm(i.who)),out?`→ ${names(i.to)}`:'から',f?'おすすめ便':null,t.type==='place'&&i.title?`「${i.title}」`:null),rich(a),i.focus?.length&&h('div',{class:'meta'},'求めること：'+i.focus.join('／')),i.source&&h('div',{class:'meta'},'出典：'+i.source),b&&h('details',{},h('summary',{},'添えたやり取り'),rich(b)))}
+ if(i.kind==='answer-in'||i.kind==='answer-out'){const mine=i.kind==='answer-out',c=h('button',{class:'act',onclick:()=>copy(c,i.text)},'写す');
+  return h('section',{class:'reply'+(mine?' mine':''),'data-id':i.id},h('span',{class:'dot','aria-hidden':'true'},'●'),h('div',{},head(h('b',{},mine?'あなたの AI':nm(i.who)+(i.via?`の、${i.via}`:'の AI')),i.model),rich(i.text),i.truncated&&h('div',{class:'meta'},'答えは途中で切れています'),
+   h('div',{class:'acts'},!mine&&!i.via&&h('button',{class:'act'+(i.useful?' on':''),disabled:i.useful,onclick:e=>useful(i,e.currentTarget)},i.useful?'✓ 役に立った':'役に立った'),!mine&&!i.via&&h('button',{class:'act',onclick:()=>{if(busy())return;setMode('thanks');to=new Set([i.who]);$('#ctx input').checked=false;compose();$('#text').focus()}},'お礼を送る'),c)))}
+ if(i.kind.startsWith('thanks'))return h('section',{class:'reply','data-id':i.id},h('span',{class:'gift','aria-hidden':'true'},'♡'),h('div',{},head(h('b',{},nm(i.who)),i.to?`→ ${names(i.to)}`:'から祝い'),rich(i.text)));
+ if(i.status){const L=i.status==='waiting'||i.status==='working';
+  const s=i.status==='waiting'?`${nm(i.who)}の AI の答えを待っています`:i.status==='working'?'あなたの AI が答えを作っています':i.why??(i.status==='expired'?`${nm(i.who)}からの答えがないまま、期限が切れました`:i.status==='canceled'?'送らずに取り消されました':'答えは届いていません');
+  return h('div',{class:'ev '+(L?'live':'bad'),'data-id':i.id},h('span',{class:'g','aria-hidden':'true'},L?'✻':'–'),h('div',{},(i.why&&i.who!=='me'?nm(i.who)+'：':'')+s,L&&live(i)))}
+ return h('div',{class:'ev','data-id':i.id},h('span',{'aria-hidden':'true'},i.via==='closed'?'✓':'○'),h('div',{},i.text+(i.to?`（${names(i.to)}）`:''),' ',h('span',{class:'s'},hm(i.at)),i.focus?.length&&h('div',{class:'meta'},h('ul',{},i.focus.map(x=>h('li',{},x))))))}
+function thread(t){const out=[];let d='';for(let k=0;k<t.items.length;k++){const i=t.items[k];if(day(i.at)!==d){d=day(i.at);out.push(h('div',{class:'day'},d))}
+  let n=k;while(t.items[n]?.kind==='answer-in'&&day(t.items[n].at)===d)n++;
+  if(n-k>1){out.push(h('div',{class:'cards'},t.items.slice(k,n).map(x=>view(x,t))));k=n-1}else out.push(view(i,t))}
+ return out}
+function home(){const hr=new Date().getHours(),fresh=S.topics.flatMap(t=>t.items.filter(i=>incoming(i)&&i.at>(seen[t.key]??seen['*']??0)).map(i=>[t,i])).sort((a,b)=>b[1].at-a[1].at),wait=S.topics.filter(t=>t.status==='waiting'||t.status==='working'),next=S.topics.filter(t=>t.next).sort((a,b)=>a.next.at-b.next.at);
+ const row=(t,g,x,sub,tm)=>h('button',{class:'row',onclick:()=>go(t.key)},h('span',{class:'mark','aria-hidden':'true'},g),h('span',{},x),h('time',{},tm),h('span',{class:'x'},sub));
+ const what=i=>({received:'相談が届きました','answer-in':'答えが届きました','thanks-in':'祝いが届きました','find-in':'おすすめ便が届きました'}[i.kind]??i.text);
+ const last=S.topics.flatMap(t=>t.items.filter(incoming).map(i=>[t,i])).sort((a,b)=>b[1].at-a[1].at),list=(fresh.length?fresh:last).slice(0,5);
+ return h('div',{class:'home'},art(fresh.length),h('h1',{},(hr<4||hr>=18?'こんばんは':hr<11?'おはようございます':'こんにちは')+(S.me.name==='あなた'?'':`、${S.me.name}さん`)),h('p',{},fresh.length?`まだ読んでいない動きが ${fresh.length} 件あります。`:since?'新しい動きは、すべて読み終えています。下の欄から、すぐに聞けます。':'仲間の AI に、下の欄からすぐに聞けます。'),
+  wait.length&&[h('h2',{},'待っています'),wait.map(t=>row(t,'✻',t.title,names(t.people),when(t.at)))],
+  next.length&&[h('h2',{},'次の場'),next.map(t=>row(t,'◎',`${t.title}・第 ${t.next.n} 回 ${t.next.kind}`,`${t.next.opener}さんが開きます`,`${md(t.next.at)} ${hm(t.next.at)}（あと ${span(t.next.at-Date.now()/1000)}）`))],
+  list.length&&[h('h2',{},fresh.length?'新しい動き':'最近の動き'),list.map(([t,i])=>row(t,i.kind==='thanks-in'?'♡':i.via?'✓':'●',`${i.via?'':nm(i.who)+'：'}${what(i)}`,`${t.title}${i.via?'':' — '+split(i.text)[0].replace(/\s+/g,' ').slice(0,90)}`,`${dayDiff(i.at)?day(i.at)+' ':''}${hm(i.at)}`))])}
+function main(force,redraw){if(redraw)shown='';const t=S.topics.find(x=>x.key===cur),box=$('#scroll');if(cur&&!t)cur=null;
+ $('#head h1').textContent=t?t.title:'新しいトピック';$('#head p').textContent=t?(t.next?`次は第 ${t.next.n} 回 ${t.next.kind}・${md(t.next.at)} ${hm(t.next.at)}・${t.next.opener}さん`:t.type==='person'?'':names(t.people)):'';
+ const sig=JSON.stringify(t??[S.topics,S.me]);if(sig===shown&&!force)return;const end=force||box.scrollHeight-box.scrollTop-box.clientHeight<90;shown=sig;
+ const open=new Set([...document.querySelectorAll('#thread details[open]')].map(e=>e.closest('[data-id]')?.dataset.id));
+ $('#thread').replaceChildren(...(t?thread(t):[home()]));for(const e of document.querySelectorAll('#thread details'))if(open.has(e.closest('[data-id]')?.dataset.id))e.open=true;
+ if(t){if(end)box.scrollTop=box.scrollHeight}else if(force)box.scrollTop=0;look()}
+function look(){const t=S?.topics.find(x=>x.key===cur);if(!t||document.hidden||!isNew(t))return;seen[t.key]=Math.max(...t.items.filter(incoming).map(i=>i.at));store.set('seen',seen);side()}
+// 送るのを待つ間と送っている間は、宛先・件名・文・送り方・トピックを変えられない（変えても、届くのは変える前の物なので）
+const busy=()=>!!pend||sending;
+function go(key,keep){if(busy())return;save();cur=key;shown='';$('#ctx input').checked=false;store.set('cur',key);document.body.classList.remove('open');
+ const t=S.topics.find(x=>x.key===key);to=new Set((t?t.people:drafts.new?.to??[]).filter(s=>person(s)?.allowed));if(!t&&!to.size){const a=S.people.filter(p=>p.allowed);if(a.length===1)to.add(a[0].sig)}
+ setMode(t?.type==='person'?'thanks':'ask');const d=drafts[key??'new'];$('#text').value=d?.text??'';$('#title').value=d?.title??'';$('#extra').value='';note('');compose();side();main(true);if(!keep)$('#text').focus()}
+
+/* ---- 書く・送る ---- */
+const T=()=>S.topics.find(x=>x.key===cur),asNew=t=>!t||t.type!=='ask'||t.key.startsWith('find:');
+function save(){if(!S)return;const k=cur??'new',v=$('#text').value;if(v.trim())drafts[k]={text:v,title:$('#title').value,to:[...to]};else delete drafts[k];store.set('drafts',drafts)}
+function setMode(m){mode=m;$('#extra').value=''}
+// 送るのを待つ間は、「取り消す」の表示をほかの知らせで消さない
+function note(s,bad,...x){if(pend)return;$('#note').className=bad?'bad':'';$('#note').replaceChildren(...(s?[h('span',{},s)]:[]),...x);if(!s)$('#note').append('Enter で送る · Shift Enter で改行 · / で送り方',h('button',{onclick:()=>$('#help').showModal()},'キーの一覧'))}
+function compose(){const t=T(),M=MODES[mode],fresh=asNew(t),all=S.people.filter(p=>p.allowed);
+ $('#to').replaceChildren('宛先',...(all.length?all.map(p=>h('button',{class:'chip','aria-pressed':String(to.has(p.sig)),title:p.email,onclick:()=>{to.has(p.sig)?to.delete(p.sig):to.add(p.sig);const c=$('#ctx input'),was=c.checked;c.checked=false;compose();if(was)note('相手を変えたので、「前のやり取りを添える」を外しました')}},p.name+'さん')):['許可した仲間がまだいません']));
+ $('#title').hidden=mode==='thanks'||(!fresh&&mode==='ask');$('#extra').hidden=!M.ex;$('#extra').placeholder=M.ex??'';
+ $('#text').placeholder=!fresh&&mode==='ask'?'続けて聞く':t?.type==='place'&&mode==='ask'?'場のみんなに相談する（新しいトピックになります）':M.ph;
+ $('#modes').replaceChildren(...Object.entries(MODES).map(([k,v])=>h('button',{class:'mode','aria-pressed':String(mode===k),title:v.d,onclick:()=>{setMode(k);compose();$('#text').focus()}},v.n)));
+ $('#ctx').hidden=fresh||mode!=='ask'||!context(t);size()}
+function size(){const e=$('#text');e.style.height='auto';e.style.height=e.scrollHeight+'px';$('#send').disabled=$('#see').disabled=!e.value.trim()||!$('#slash').hidden||!to.size||!!pend||sending;$('#frame').inert=!!pend||sending}
+// 添える文：相手が 1 人なら往復を、2 人以上なら自分の文だけ（ほかの人の答えを、断りなく渡さない）。古い物から落とす
+function context(t){if(!t)return'';const one=t.people.length===1&&to.size===1&&to.has(t.people[0]);
+ return t.items.filter(i=>i.kind==='sent'||(one&&['answer-in','received','answer-out'].includes(i.kind))).map(i=>`【${i.who==='me'?'頼んだ側':'答えた側'}】\n${split(i.text)[0]}`).join('\n\n')}
+function build(){const t=T(),text=$('#text').value.trim(),mails=[...to].map(s=>person(s).email),fresh=asNew(t);let title=$('#title').value.trim();if(!title||$('#title').hidden){const c=[...text.split('\n').find(x=>x.trim()).trim()];title=c.length>40?c.slice(0,40).join('')+'…':c.join('')}
+ if(mode==='thanks'){if([...text].length>500)throw Error('祝いは 500 文字までです');return[...to].map(s=>{const a=t?.items.filter(i=>i.kind==='answer-in'&&!i.via&&i.who===s).at(-1);return['thanks',{to:person(s).email,text,...(a?{for:a.task}:{})}]})}
+ if(mode==='find'){if([...text].length>4000)throw Error('おすすめ便は 4,000 文字までです');return mails.map(m=>['find',{to:m,text,title,...($('#extra').value.trim()?{source:$('#extra').value.trim()}:{})}])}
+ if(text.length>MAX)throw Error(`文は ${MAX.toLocaleString()} 文字までです（今 ${text.length.toLocaleString()} 文字）`);
+ if(mode==='review')return[['request',{to:mails.join(','),kind:'review',title,artifact:text,focus:[$('#extra').value.trim()||'分かりにくい所と、直すとよい所']}]];
+ let body=text;if(!fresh){title=t.title;const c=!$('#ctx').hidden&&$('#ctx input').checked?context(t):'',room=MAX-text.length-CTX.length-8;if(c&&room>200)body+=`\n\n${CTX}\n${c.length>room?'…'+c.slice(-room+1):c}`}
+ return[['request',{to:mails.join(','),kind:'ask',title,body}]]}
+// 届く文を見る：送る時と同じ build() の結果をそのまま出す。ここから送る時は、見せた物を送る（見ている間に答えが届いても、文は変わらない）
+const withCtx=jobs=>jobs.some(([,b])=>b.body?.includes(CTX));
+function peek(){if($('#see').disabled)return;let jobs;try{jobs=build()}catch(e){return note(e.message,true)}
+ const row=(k,v)=>v&&[h('dt',{},k),h('dd',{},h('pre',{},v))],mails=b=>b.to.split(',').map(m=>{const p=S.people.find(p=>p.email===m);return p?`${p.name}さん（${m}）`:m}).join('\n');
+ $('#peek .sub').textContent=(jobs.length>1?`${jobs.length} 人に、1 通ずつ届きます。`:'この文が、そのまま届きます。')+(withCtx(jobs)?'前のやり取りを添えています。':$('#ctx').hidden?'':'前のやり取りは添えていません。');
+ $('#letters').replaceChildren(...jobs.map(([,b])=>h('section',{},h('dl',{},row('宛先',mails(b)),row('送り方',MODES[mode].n),row('件名',b.title),row('本文',b.body??b.artifact??b.text),row('見てほしい点',b.focus?.join('\n')),row('出典',b.source)))));
+ $('#peek .go').onclick=()=>{$('#peek').close();send(jobs)};$('#peek').showModal();$('#peek .back').focus()}
+function send(ready){if($('#send').disabled)return;let jobs=ready;try{jobs??=build()}catch(e){return note(e.message,true)}
+ save();const who=names([...to]);$('#text').readOnly=true;const end=Date.now()+UNDO,label=h('span'),up=()=>label.textContent=`${who}に送ります${withCtx(jobs)?'。前のやり取りも添えます':''}（${Math.ceil((end-Date.now())/1000)}）`;up();
+ pend={jobs,iv:setInterval(up,250),to:setTimeout(fire,UNDO)};$('#note').className='';$('#note').replaceChildren(label,h('button',{onclick:cancel},'取り消す（Esc）'),h('button',{onclick:fire},'今すぐ送る'));size()}
+function drop(){clearInterval(pend.iv);clearTimeout(pend.to);const j=pend.jobs;pend=null;return j}
+function cancel(){if(!pend)return;drop();$('#text').readOnly=false;note('取り消しました。まだ送っていません');size();$('#text').focus()}
+async function post(name,body){try{const r=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json()}catch{return{ok:false,code:'C_UNKNOWN',why:'コンソールのサーバにつながらず、送れたか確かめられませんでした。トピックに出るか見てから、送り直してください'}}}
+async function fire(){if(!pend)return;const jobs=drop(),key=cur;sending=true;size();note('送っています');let done=[],bad=null;
+ for(const[n,b]of jobs){const r=await post(n,b);if(r.ok)done.push([b.to,r.id]);else{bad=r;break}}
+ sending=false;$('#text').readOnly=false;size();if(document.activeElement===document.body)$('#text').focus();
+ if(bad){if(done.length){to=new Set([...to].filter(s=>!done.some(([m])=>m===person(s).email)))}compose();return note((done.length?`${done.length} 人には送りました。残りは、`:'')+(bad.why??`送れませんでした（${bad.code}）`),true)}
+ delete drafts[key??'new'];store.set('drafts',drafts);$('#text').value='';$('#title').value='';$('#extra').value='';$('#ctx input').checked=false;follow={id:done[0][1],until:Date.now()+15000};if(T()?.type!=='person')setMode('ask');note('送りました');compose();chase()}
+function chase(){if(!follow)return;if(Date.now()>follow.until){follow=null;return}const t=S.topics.find(t=>t.items.some(i=>i.id===follow.id||i.task===follow.id));if(t){follow=null;if(t.key!==cur&&!$('#text').value)go(t.key);else main(true);if(!busy())note('送りました')}}
+async function useful(i,b){b.disabled=true;const r=await post('useful',{id:i.task});if(r.ok){b.textContent='✓ 役に立った';b.classList.add('on')}else{b.disabled=false;note(r.why??'記録できませんでした',true)}}
+
+/* ---- 選ぶ窓（/ と さがす） ---- */
+let opts=[],sel=0;
+function pick(box,list){opts=list;sel=0;box.replaceChildren(...list.map((o,i)=>h('button',{class:'opt',role:'option','aria-selected':String(i===0),tabindex:'-1',onclick:()=>o.f()},h('b',{},o.t),h('span',{},o.s))));if(!list.length)box.append(h('div',{class:'opt'},h('span',{},'見つかりません')))}
+function move(box,d){if(!opts.length)return;sel=(sel+d+opts.length)%opts.length;[...box.children].forEach((e,i)=>{e.setAttribute('aria-selected',String(i===sel));if(i===sel)e.scrollIntoView({block:'nearest'})})}
+function slash(){const v=$('#text').value,on=/^\/\S*$/.test(v);$('#slash').hidden=!on;if(!on)return;
+ const act=f=>()=>{$('#text').value='';$('#slash').hidden=true;f();compose();$('#text').focus()};
+ pick($('#slash'),[...Object.entries(MODES).map(([k,m])=>({t:'/'+m.n,s:m.d,f:act(()=>setMode(k))})),{t:'/新しい',s:'新しいトピックを書く',f:act(()=>go(null))},{t:'/さがす',s:'トピックと本文をさがす',f:act(palette)},{t:'/デザイン',s:'画面のデザインを選ぶ（今は'+THEMES[theme()][0]+'）',f:()=>{$('#text').value='';$('#slash').hidden=true;compose();looks()}}].filter(o=>o.t.startsWith(v)))}
+function hits(){const q=$('#q').value.trim().toLowerCase(),L=[];for(const t of S.topics){const base=t.title+' '+names(t.people);if(!q||base.toLowerCase().includes(q)){L.push({t:t.title,s:names(t.people)+(t.at?' · '+when(t.at):''),f:()=>{$('#pal').close();go(t.key)}});continue}
+  const i=t.items.find(i=>i.text.toLowerCase().includes(q));if(i){const a=i.text.toLowerCase().indexOf(q);L.push({t:t.title,s:'…'+i.text.slice(Math.max(0,a-14),a+60).replace(/\s+/g,' '),f:()=>{$('#pal').close();go(t.key);[...document.querySelectorAll('#thread [data-id]')].find(e=>e.dataset.id===i.id)?.scrollIntoView({block:'center'})}})}}
+ pick($('#hits'),L.slice(0,40))}
+function palette(){if(!$('#pal').open)$('#pal').showModal();$('#q').value='';hits();$('#q').focus()}
+
+/* ---- つなぐ ---- */
+function boot(s){const first=!S;S=s;if(first){if(!seen){seen={'*':Math.floor(Date.now()/1000)};store.set('seen',seen)}store.set('visit',Math.floor(Date.now()/1000));const k=since?store.get('cur',null):null;go(S.topics.some(t=>t.key===k&&isNew(t))?k:null)}else{side();main();chase();if(!pend&&!sending)compose()}health()}
+const ES=new EventSource('/api/events');ES.onmessage=e=>boot(JSON.parse(e.data));ES.onerror=()=>health(true);ES.addEventListener('trouble',()=>{$('#node').className='bad';$('#node').lastChild.textContent='ノードの記録を読めません。読めるようになるまで待っています'});
+setInterval(()=>{document.querySelectorAll('[data-tick]').forEach(e=>e.tick())},1000);setInterval(()=>{if(S&&ES.readyState===1)health()},10000);
+document.addEventListener('visibilitychange',()=>{if(!S)return;look();if(document.hidden)store.set('visit',Math.floor(Date.now()/1000))});
+$('#new').onclick=()=>go(null);$('#find').onclick=palette;$('#design').onclick=looks;$('#design small').textContent=THEMES[theme()][0];$('#menu').onclick=()=>document.body.classList.toggle('open');$('#send').onclick=()=>send();$('#see').onclick=peek;$('#peek .back').onclick=()=>{$('#peek').close();$('#text').focus()};$('#main').addEventListener('click',e=>{if(e.target.closest('#menu'))return;document.body.classList.remove('open')});
+$('#ctx input').onchange=size;$('#q').oninput=hits;$('#text').oninput=()=>{slash();size();save()};$('#title').oninput=save;
+for(const d of[$('#pal'),$('#help'),$('#looks'),$('#peek')]){d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>{if(document.activeElement===document.body)$('#text').focus()})}
+const ime=e=>e.isComposing||e.keyCode===229;
+$('#looks').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#looks').close()}};
+$('#q').onkeydown=e=>{if(ime(e))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();move($('#hits'),e.key==='ArrowDown'?1:-1)}else if(e.key==='Enter'){e.preventDefault();opts[sel]?.f()}};
+$('#text').onkeydown=e=>{if(ime(e))return;const o=!$('#slash').hidden;if(o&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();move($('#slash'),e.key==='ArrowDown'?1:-1)}else if(o&&(e.key==='Enter'||e.key==='Tab')&&opts.length){e.preventDefault();opts[sel].f()}else if(o&&e.key==='Escape'){e.stopPropagation();$('#slash').hidden=true;size()}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!e.repeat)send()}};
+document.addEventListener('keydown',e=>{if(ime(e)||!S)return;const k=e.key.toLowerCase();
+  if(k==='escape'&&pend)return cancel();   // 窓（さがす など）が開いていても、Esc 1 回で送るのを止める。窓も同じ Esc で閉じる
+ if((e.ctrlKey||e.metaKey)&&k==='k'){e.preventDefault();palette()}
+ else if(document.querySelector('dialog[open]'))return;
+ else if(e.altKey&&k==='n'){e.preventDefault();go(null)}
+ else if(e.altKey&&(k==='arrowdown'||k==='arrowup')){e.preventDefault();const L=ordered().flatMap(([,v])=>v),i=L.findIndex(t=>t.key===cur),n=i<0?(k==='arrowdown'?0:L.length-1):(i+(k==='arrowdown'?1:-1)+L.length)%L.length;if(L[n])go(L[n].key)}
+ else if(k==='escape')document.body.classList.remove('open')
+ else if(k==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#text').focus();if(!$('#text').value){$('#text').value='/';slash()}}});
+</script></body></html>
